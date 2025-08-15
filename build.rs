@@ -9,8 +9,15 @@ fn main() -> Result<(), String> {
     giputils::build::git_submodule_update()?;
     println!("cargo:rerun-if-changed=./kissat");
     let cb_path = copy_build("kissat", |src| {
+        let target = env::var("TARGET").unwrap_or_default();
+        let cc = if target.contains("musl") {
+            "/usr/local/musl/bin/x86_64-unknown-linux-musl-gcc"
+        } else {
+            "clang"
+        };
+        
         Command::new("sh")
-            .env("CC", "clang")
+            .env("CC", cc)
             .arg("configure")
             .arg("-fPIC")
             .current_dir(src)
